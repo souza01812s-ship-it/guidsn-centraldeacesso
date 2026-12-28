@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>PC Clock Hub — GUIDSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0d214a;
+  --blue:#2b92ff;
+  --muted:#0d214a;
+  --line:rgba(43,146,255,.10);
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;width:100%;min-height:100%;
+  font-family:'Inter',system-ui,sans-serif;
+  background:#fff;color:var(--navy);overflow:hidden
+}
+body{min-height:100svh;display:grid;place-items:center;position:relative}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),
+  linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 75% 85% at 50% 50%,#000 10%,transparent 85%);
+  opacity:.8
+}
+.glow{
+  position:fixed;width:min(75vw,850px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(43,146,255,.10),transparent 68%);
+  pointer-events:none;animation:float 12s ease-in-out infinite alternate
+}
+@keyframes float{to{transform:translate(35px,-25px) scale(1.12)}}
+.logo{width:min(290px,62vw);height:auto;display:block;filter:drop-shadow(0 6px 18px rgba(43,146,255,.12))}
+.logo-white{fill:var(--navy)}.logo-blue{fill:var(--blue)}
+.screen{
+  position:relative;z-index:1;width:100%;min-height:100svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 20px;text-align:center
+}
+.brand{position:absolute;top:clamp(24px,6vh,58px);left:50%;transform:translateX(-50%);opacity:.98}
+.welcome,.clockview{
+  width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .7s ease,transform .7s ease
+}
+.welcome.hide{opacity:0;transform:translateY(-14px);pointer-events:none;position:absolute}
+.clockview.hidden{opacity:0;transform:translateY(18px);pointer-events:none;position:absolute}
+.eyebrow{color:#52739f;font-size:11px;letter-spacing:.42em;font-weight:700;margin:0 0 22px}
+h1{font-size:clamp(30px,5.2vw,62px);line-height:1.12;letter-spacing:-.055em;margin:0;font-weight:600;color:var(--navy)}
+h1 span{color:var(--blue)}
+.subtitle{color:#526783;font-size:clamp(13px,1.6vw,16px);font-weight:300;margin:17px 0 0}
+.loader{width:150px;height:3px;background:rgba(13,33,74,.10);border-radius:10px;overflow:hidden;margin-top:48px}
+.loader i{display:block;height:100%;width:0;background:var(--blue);animation:load 4.5s linear forwards}
+@keyframes load{to{width:100%}}
+.time{
+  color:var(--blue);font-size:clamp(72px,17vw,190px);line-height:1;
+  font-weight:600;letter-spacing:-.085em;font-variant-numeric:tabular-nums;
+  text-shadow:0 12px 55px rgba(43,146,255,.13)
+}
+.date{
+  font-size:clamp(12px,1.7vw,17px);color:var(--navy);font-weight:400;
+  text-transform:capitalize;margin-top:24px;letter-spacing:.025em
+}
+.temperature{
+  margin-top:12px;color:var(--navy);font-size:clamp(13px,1.6vw,17px);
+  font-weight:400;letter-spacing:.02em
+}
+.accentline{width:42px;height:3px;border-radius:5px;background:var(--blue);margin:30px auto 0;box-shadow:0 0 18px rgba(43,146,255,.28)}
+.footer{position:absolute;bottom:clamp(20px,4vh,38px);font-size:10px;letter-spacing:.25em;color:rgba(13,33,74,.55);font-weight:600}
+.controls{position:absolute;right:20px;bottom:20px;display:flex;gap:8px}
+button{
+  border:1px solid rgba(43,146,255,.25);background:#fff;color:var(--navy);
+  border-radius:9px;padding:10px 13px;font:600 11px 'Inter',sans-serif;
+  cursor:pointer;box-shadow:0 4px 18px rgba(13,33,74,.06)
+}
+button:hover{background:#eef7ff;border-color:var(--blue)}
+@media (max-width:700px){.footer{display:none}}
+@media (max-height:500px){
+  .brand{top:12px}.logo{width:140px}.eyebrow{margin-bottom:10px}
+  .date{margin-top:12px}.temperature{margin-top:7px}
+  .accentline{margin-top:16px}.footer{bottom:8px}
+}
+@media (orientation:landscape) and (max-height:520px){.time{font-size:clamp(58px,19vh,120px)}}
+#pages{display:flex;width:100vw;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;position:relative;z-index:1}
+#pages>*{flex:0 0 100%;min-height:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.page{overflow-y:auto;padding:30px 20px;text-align:center}
+#track{font-size:24px;font-weight:600;margin:24px 0 4px}
+.player button{font-size:18px;padding:18px 22px;margin:14px 4px}
+#cid{width:100%;padding:10px;font:inherit}
+.box{max-width:420px;margin:auto}.box table{width:100%;text-align:center;border-collapse:collapse}.box td,.box th{padding:6px 0}
+.today{background:var(--blue);color:#fff;border-radius:8px}
+#rf{display:flex;gap:8px;margin-top:20px}#ri{flex:1;min-width:0;padding:10px;border:1px solid var(--blue);border-radius:9px;font:inherit}
+#rl{padding:0;list-style:none}#rl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.brand{position:fixed;z-index:3}.logo{width:min(220px,50vw)}
+#pages>*{display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;padding:100px 20px 64px;text-align:center}
+.box{width:100%;margin:0 auto}
+#mt{color:var(--blue);font-size:30px;text-transform:capitalize;margin:0 0 12px}
+#art{width:min(230px,58vw,32vh);aspect-ratio:1;margin:auto;border-radius:20px;background:#eef7ff;display:grid;place-items:center;overflow:hidden;box-shadow:0 18px 45px rgba(13,33,74,.18);font-size:56px;color:var(--blue)}
+#art img{width:100%;height:100%;object-fit:cover}
+#track{margin-top:18px}#artist{color:#526783}
+.bar{height:4px;background:rgba(13,33,74,.1);border-radius:4px;margin:16px 0 4px}#prog{height:100%;width:0;background:var(--blue);border-radius:4px}
+.times{display:flex;justify-content:space-between;font-size:11px;font-variant-numeric:tabular-nums}
+.keys{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:10px}
+.player .keys button{width:56px;height:56px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center}
+.player .keys #play{width:74px;height:74px;background:var(--blue);color:#fff;font-size:26px}
+.credit{font-size:10px}
+@media (max-height:500px){.logo{width:120px}#pages>*{padding:56px 20px 56px}#art{width:90px}}
+</style>
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+</head>
+<body>
+<div class="glow"></div>
+<div class="brand"><svg class="logo" viewBox="0 0 1085.85 266.33" role="img" aria-label="GUIDSN"><g id="Camada_x0020_1">
+  
+  <g id="_1389469881824">
+   <path class="logo-white" d="M96.86 167.12c-47.45,18.14 -96.86,12.84 -96.86,12.84 19.76,-17.16 64.89,-70.51 92.11,-102.83 38.23,-45.38 77.62,-83.89 140.04,-76.13 37.2,4.62 63.69,38.52 63.69,38.52 0,0 -65.65,-6.09 -106.41,32.4 -40.76,38.49 -45.12,77.05 -92.58,95.2z"/>
+   <path class="logo-white" d="M22.07 210.72c126.21,9.88 170.13,-1 205.25,-65.58 20.48,18.49 28.99,46.04 22.55,65.02 -6.44,18.98 -22,31.41 -41.38,43.88 -48.15,31 -155.31,-1.62 -186.42,-43.33z"/>
+   <path class="logo-blue" d="M272.95 153.4c-15.51,-28.44 -34.52,-42.49 -57.03,-42.14 9.03,-10.17 19.36,-15.8 30.99,-16.89 61.94,-0.24 91.54,-0.35 88.81,-0.35 15.84,5.61 18.92,19.89 9.23,42.83 -4.63,8.24 -12.52,17.53 -23.68,27.86 -29.77,32.5 -44.66,48.75 -44.66,48.75 5.29,-25.19 4.08,-45.21 -3.66,-60.07z"/>
+   <path class="logo-blue" d="M936.78 208.77l0 -113.05 26.2 0 0 48.48 -1.86 0c0,-11.55 1.48,-21.18 4.44,-28.88 2.96,-7.7 7.46,-13.48 13.51,-17.33 6.05,-3.85 13.41,-5.78 22.07,-5.78l1.44 0c13.2,0 23.28,4.3 30.22,12.89 6.94,8.6 10.42,21.63 10.42,39.09l0 64.57 -33.01 0 0 -66.43c0,-6.05 -1.79,-11 -5.36,-14.85 -3.57,-3.85 -8.39,-5.78 -14.44,-5.78 -6.19,0 -11.17,1.96 -14.96,5.88 -3.78,3.92 -5.67,9.04 -5.67,15.37l0 65.81 -33.01 0zm-53.31 3.51c-16.09,0 -28.67,-3.3 -37.75,-9.9 -9.08,-6.6 -13.89,-15.88 -14.44,-27.85l29.3 0c0.55,3.58 2.71,6.77 6.5,9.59 3.78,2.82 9.45,4.23 17.02,4.23 5.78,0 10.55,-1 14.34,-2.99 3.78,-1.99 5.67,-4.85 5.67,-8.56 0,-3.3 -1.44,-5.95 -4.33,-7.94 -2.89,-1.99 -8.05,-3.4 -15.47,-4.23l-8.87 -0.83c-13.62,-1.37 -23.83,-5.16 -30.64,-11.35 -6.81,-6.19 -10.21,-14.1 -10.21,-23.72 0,-7.98 1.99,-14.65 5.98,-20.01 3.99,-5.36 9.52,-9.42 16.61,-12.17 7.08,-2.75 15.16,-4.13 24.24,-4.13 14.58,0 26.34,3.2 35.28,9.59 8.94,6.39 13.61,15.64 14.03,27.75l-29.29 0c-0.55,-3.71 -2.48,-6.84 -5.78,-9.39 -3.3,-2.54 -8.18,-3.82 -14.65,-3.82 -5.09,0 -9.15,0.96 -12.17,2.89 -3.03,1.93 -4.54,4.54 -4.54,7.84 0,3.16 1.31,5.57 3.92,7.22 2.61,1.65 6.88,2.82 12.79,3.51l8.87 0.83c13.89,1.51 24.69,5.36 32.39,11.55 7.7,6.19 11.55,14.51 11.55,24.96 0,7.56 -2.06,14.13 -6.19,19.7 -4.13,5.57 -9.97,9.83 -17.54,12.79 -7.56,2.96 -16.44,4.44 -26.61,4.44zm-114.58 -27.44c5.09,0 9.73,-1.13 13.93,-3.4 4.19,-2.27 7.56,-5.6 10.11,-10 2.54,-4.4 3.82,-9.7 3.82,-15.88l0 -7.63c0,-6.05 -1.31,-11.14 -3.92,-15.26 -2.61,-4.13 -6.05,-7.29 -10.31,-9.49 -4.26,-2.2 -8.87,-3.3 -13.82,-3.3 -5.5,0 -10.42,1.41 -14.75,4.23 -4.33,2.82 -7.74,6.67 -10.21,11.55 -2.48,4.88 -3.71,10.56 -3.71,17.02 0,6.6 1.24,12.31 3.71,17.12 2.48,4.81 5.91,8.53 10.32,11.14 4.4,2.61 9.35,3.92 14.85,3.92zm-8.25 27.64c-7.98,0 -15.23,-1.45 -21.76,-4.33 -6.53,-2.89 -12.21,-6.91 -17.02,-12.07 -4.81,-5.16 -8.49,-11.24 -11.04,-18.26 -2.55,-7.01 -3.82,-14.58 -3.82,-22.69l0 -4.75c0,-8.11 1.2,-15.68 3.61,-22.69 2.41,-7.01 5.91,-13.17 10.52,-18.46 4.61,-5.29 10.14,-9.42 16.61,-12.38 6.46,-2.96 13.68,-4.44 21.66,-4.44 9.08,0 16.92,1.96 23.52,5.88 6.6,3.92 11.76,9.7 15.47,17.33 3.71,7.63 5.78,17.02 6.19,28.16l-8.66 -8.05 0 -77.57 33.21 0 0 150.59 -26.2 0 0 -46.83 4.54 0c-0.41,10.73 -2.65,19.87 -6.7,27.44 -4.06,7.56 -9.52,13.31 -16.4,17.22 -6.88,3.92 -14.78,5.88 -23.72,5.88z"/>
+   <path class="logo-white" d="M684.04 82.11c-4.95,0 -8.63,-1.31 -11.04,-3.92 -2.41,-2.61 -3.61,-5.98 -3.61,-10.11 0,-3.99 1.2,-7.32 3.61,-10 2.41,-2.68 6.09,-4.02 11.04,-4.02 5.09,0 8.84,1.34 11.24,4.02 2.41,2.68 3.61,6.02 3.61,10 0,4.13 -1.2,7.5 -3.61,10.11 -2.41,2.61 -6.15,3.92 -11.24,3.92z"/>
+   <polygon class="logo-white" points="659.91,116.15 659.91,97.58 700.34,97.58 700.34,116.15 "/>
+   <polygon class="logo-white" points="676.2,208.77 676.2,97.58 700.34,97.58 700.34,208.77 "/>
+   <path class="logo-white" d="M597.75 212.07c-13.06,0 -23.1,-4.23 -30.12,-12.69 -7.01,-8.46 -10.52,-20.94 -10.52,-37.44l0 -64.36 24.14 0 0 67.66c0,7.7 2.13,13.79 6.39,18.26 4.26,4.47 10.04,6.71 17.33,6.71 7.43,0 13.51,-2.37 18.26,-7.12 4.74,-4.74 7.12,-11.24 7.12,-19.49l0 -66.01 24.14 0 0 111.19 -19.19 0 0 -47.45 2.48 0c0,11.14 -1.48,20.46 -4.44,27.95 -2.96,7.5 -7.29,13.17 -13,17.02 -5.71,3.85 -12.89,5.78 -21.56,5.78l-1.03 0z"/>
+   <polygon class="logo-white" points="473.5,153.28 473.5,133.89 554.99,133.89 554.99,153.28 "/>
+   <path class="logo-white" d="M478.66 212.49c-12.38,0 -23.38,-2.03 -33.01,-6.09 -9.63,-4.06 -17.81,-9.66 -24.55,-16.81 -6.74,-7.15 -11.86,-15.47 -15.37,-24.96 -3.51,-9.49 -5.26,-19.53 -5.26,-30.12l0 -4.54c0,-9.49 1.65,-18.77 4.95,-27.85 3.3,-9.08 8.15,-17.26 14.54,-24.55 6.39,-7.29 14.23,-13.06 23.52,-17.33 9.28,-4.26 19.91,-6.4 31.87,-6.4 12.79,0 24.21,2.44 34.24,7.32 10.04,4.88 18.08,11.62 24.14,20.22 6.05,8.59 9.56,18.53 10.52,29.81l-25.17 0c-0.83,-7.43 -3.33,-13.68 -7.53,-18.77 -4.19,-5.09 -9.42,-8.97 -15.68,-11.66 -6.26,-2.68 -13.1,-4.02 -20.53,-4.02 -7.43,0 -14.2,1.34 -20.32,4.02 -6.12,2.68 -11.38,6.46 -15.78,11.35 -4.4,4.88 -7.77,10.73 -10.11,17.54 -2.34,6.81 -3.51,14.41 -3.51,22.8 0,9.35 1.27,17.61 3.82,24.76 2.54,7.15 6.15,13.17 10.83,18.05 4.68,4.88 10.28,8.6 16.81,11.14 6.53,2.54 13.72,3.82 21.56,3.82 10.86,0 20.39,-2.24 28.57,-6.71 8.18,-4.47 14.34,-10.28 18.46,-17.43l-6.39 24.14 0 -41.88 23.1 0 0 34.66c-6.74,9.35 -15.51,16.61 -26.3,21.76 -10.8,5.16 -23.28,7.74 -37.44,7.74z"/>
+   
+  </g>
+ </g></svg></div>
+<div id="pages">
+<main class="screen">
+  
+  <section class="welcome" id="welcome" aria-live="polite">
+    <p class="eyebrow">PC CLOCK HUB</p>
+    <h1 id="greeting">Boa noite, <span>Guilherme.</span></h1>
+    <p class="subtitle">É bom ter você por aqui.</p>
+    <div class="loader"><i></i></div>
+  </section>
+  <section class="clockview hidden" id="clockview">
+    <p class="eyebrow">SEU TEMPO · SEU ESPAÇO</p>
+    <div class="time" id="time">00:00:00</div>
+    <div class="date" id="date"></div>
+    <div class="temperature" id="temperature">Obtendo temperatura...</div>
+    <div class="accentline"></div>
+  </section>
+  <div class="footer">GUIDSN <span style="color:#2b92ff">—</span> PC CLOCK HUB</div>
+  <div class="controls">
+    <button id="fullscreen">Tela cheia</button>
+    <button id="replay">Rever saudação</button>
+  </div>
+</main>
+<section class="page"><div class="box"><p class="eyebrow">SUA AGENDA</p><h2 id="mt"></h2><table id="cal"></table>
+<form id="rf"><input id="ri" aria-label="Novo lembrete" placeholder="Novo lembrete"><button>Adicionar</button></form><ul id="rl"></ul></div></section>
+<section class="page player"><div class="box"><p class="eyebrow">TOCANDO AGORA</p><div id="art"><i class="fi fi-sr-music-alt"></i></div>
+<div id="track">Spotify</div><div id="artist"></div>
+<div class="bar"><div id="prog"></div></div><div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+<div class="keys"><button id="prev" aria-label="Anterior"><i class="fi fi-sr-rewind"></i></button><button id="play" aria-label="Tocar ou pausar"><i class="fi fi-sr-play"></i></button><button id="next" aria-label="Próxima"><i class="fi fi-sr-forward"></i></button></div>
+<p id="msg">Cole o Client ID e conecte.</p>
+<div id="login"><input id="cid" aria-label="Client ID" placeholder="Client ID"><button id="connect">Conectar</button></div>
+<p class="credit">Ícones: <a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a></p><p id="help"><small>Endereço de retorno: <span id="redir"></span></small></p></div></section>
+</div>
+
+<script>
+const welcome=document.getElementById('welcome');
+const clockview=document.getElementById('clockview');
+const greeting=document.getElementById('greeting');
+const timeEl=document.getElementById('time');
+const dateEl=document.getElementById('date');
+const temperatureEl=document.getElementById('temperature');
+function greetingFor(hour) {
+  if(hour>=5 && hour<12) return 'Bom dia';
+  if(hour>=12 && hour<18) return 'Boa tarde';
+  return 'Boa noite';
+}
+function updateGreeting() {
+  greeting.innerHTML = greetingFor(new Date().getHours()) + ', <span>Guilherme.</span>';
+}
+function updateClock() {
+  const now=new Date();
+  timeEl.textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  dateEl.textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+}
+async function updateTemperature() {
+  try {
+    // Coordenadas da sede de Salto do Lontra, Paraná.
+    const latitude = -25.78;
+    const longitude = -53.31;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m&timezone=America%2FSao_Paulo`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Falha ao consultar temperatura');
+    const data = await response.json();
+    const value = Math.round(data.current.temperature_2m);
+    temperatureEl.textContent = `Salto do Lontra, PR · ${value}°C`;
+  } catch (error) {
+    temperatureEl.textContent = 'Salto do Lontra, PR · temperatura indisponível';
+  }
+}
+function loadTemperature() {
+  updateTemperature();
+}
+let introTimer;
+function showClock() {
+  welcome.classList.add('hide');
+  clockview.classList.remove('hidden');
+}
+function replayGreeting() {
+  clearTimeout(introTimer);
+  updateGreeting(); updateClock();
+  clockview.classList.add('hidden');
+  welcome.classList.remove('hide');
+  introTimer=setTimeout(showClock,5000);
+}
+document.getElementById('fullscreen').addEventListener('click',async()=>{
+  try { if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(e) {}
+});
+document.getElementById('replay').addEventListener('click',replayGreeting);
+updateGreeting(); updateClock(); loadTemperature();
+setInterval(updateClock,250);
+setInterval(loadTemperature, 30 * 60 * 1000);
+introTimer=setTimeout(showClock,5000);
+const $=id=>document.getElementById(id);
+function calendar(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),p=new Date(y,m,1).getDay(),t=new Date(y,m+1,0).getDate();
+$('mt').textContent=n.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+let h='<tr>'+[...'DSTQQSS'].map(d=>'<th>'+d+'</th>').join('')+'</tr><tr>'+'<td></td>'.repeat(p);
+for(let d=1;d<=t;d++){h+=`<td class="${d===n.getDate()?'today':''}">${d}</td>`;if((p+d)%7===0)h+='</tr><tr>';}
+$('cal').innerHTML=h+'</tr>';}
+let items=[];try{items=JSON.parse(localStorage.getItem('lembretes'))||[]}catch(e){}
+function render(){$('rl').textContent='';items.forEach((x,i)=>{const li=document.createElement('li'),b=document.createElement('button');li.textContent=x;b.textContent='Concluir';b.onclick=()=>{items.splice(i,1);save()};li.appendChild(b);$('rl').appendChild(li)})}
+function save(){try{localStorage.setItem('lembretes',JSON.stringify(items))}catch(e){}render()}
+$('rf').onsubmit=e=>{e.preventDefault();const v=$('ri').value.trim();if(v){items.push(v);$('ri').value='';save()}};
+render();
+calendar();setInterval(calendar,60000);
+const redirect=location.origin+location.pathname;$('redir').textContent=redirect;
+const store=(k,v)=>v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);
+let playing=false;
+$('cid').value=store('sp_cid')||'772ca8ac17ac4b4997e6efc6b0bb29e0';
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+$('connect').onclick=async()=>{
+const id=$('cid').value.trim();if(!id)return;
+if(!window.isSecureContext||location.protocol==='file:'){$('msg').textContent='Para conectar, a página precisa estar em um endereço https.';return}
+const ver=b64(crypto.getRandomValues(new Uint8Array(48)));store('sp_cid',id);store('sp_ver',ver);
+const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:redirect,scope:'user-read-playback-state user-modify-playback-state',code_challenge_method:'S256',code_challenge:ch})};
+async function token(body){
+const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:store('sp_cid'),...body})});
+const d=await r.json();if(!r.ok){localStorage.removeItem('sp_ref');throw new Error('Conecte novamente.')}
+store('sp_tok',d.access_token);store('sp_exp',Date.now()+(d.expires_in-60)*1000);if(d.refresh_token)store('sp_ref',d.refresh_token)}
+async function api(path,method='GET'){
+if(Date.now()>+store('sp_exp'))await token({grant_type:'refresh_token',refresh_token:store('sp_ref')});
+return fetch('https://api.spotify.com/v1/me/player'+path,{method,headers:{Authorization:'Bearer '+store('sp_tok')}})}
+async function now(){
+if(!store('sp_ref'))return;$('login').hidden=$('help').hidden=true;
+try{const r=await api('');
+if(r.status===204){$('msg').textContent='Abra o Spotify e toque uma música.';return}
+if(!r.ok)throw new Error('Erro do Spotify: '+r.status);
+const d=await r.json();playing=d.is_playing;$('play').innerHTML='<i class="fi fi-sr-'+(playing?'pause':'play')+'"></i>';
+const t=d.item,img=t&&t.album&&t.album.images[0];
+if(img&&$('art').dataset.u!==img.url){$('art').dataset.u=img.url;const el=new Image();el.src=img.url;el.alt='Capa do álbum';$('art').replaceChildren(el)}
+const f=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+if(t){$('cur').textContent=f(d.progress_ms);$('dur').textContent=f(t.duration_ms);$('prog').style.width=100*d.progress_ms/t.duration_ms+'%'}
+$('track').textContent=d.item?d.item.name:'Spotify';$('artist').textContent=d.item&&d.item.artists?d.item.artists.map(a=>a.name).join(', '):'';$('msg').textContent=''}
+catch(e){$('msg').textContent=e.message;if(!store('sp_ref'))$('login').hidden=$('help').hidden=false}}
+async function cmd(path,method){
+if(!store('sp_ref'))return;
+try{const r=await api(path,method);if(!r.ok){$('msg').textContent=r.status===404?'Abra o Spotify e toque uma música.':r.status===403?'O Spotify recusou. Controlar exige Premium.':'Erro '+r.status;return}setTimeout(now,700)}catch(e){$('msg').textContent=e.message}}
+$('prev').onclick=()=>cmd('/previous','POST');
+$('next').onclick=()=>cmd('/next','POST');
+$('play').onclick=()=>cmd(playing?'/pause':'/play','PUT');
+(async()=>{const code=new URLSearchParams(location.search).get('code');
+if(code){history.replaceState(null,'',redirect);try{await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store('sp_ver')})}catch(e){$('msg').textContent=e.message}}
+now();setInterval(now,5000)})();
+</script>
+</body>
+</html>
